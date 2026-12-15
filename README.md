@@ -65,6 +65,9 @@
 5. **字體**：改了文字之後，執行 `python3 tools/build_fonts.py`，讓新的字也用小誌的字體。
    （沒做也不會壞，只是新的字會變成手機內建字體。）
 6. 插畫想換的話，換掉 `assets/img/` 裡的圖片。
+7. **版本號**：`vol2/index.html` 裡有三個 `?v=數字`（style.css、config.js、app.js）。
+   之後只要改了這一冊的 config.js，或改了共用的 app.js、style.css，就把用到它的每一冊 index.html 裡的數字都加 1，
+   讀者的瀏覽器才會抓新版，不會繼續用存起來的舊檔案。
 
 以上都可以直接交給 Claude Code：「照 README 做第二冊，顏色是＿＿，截止日是＿＿」。
 
