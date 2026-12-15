@@ -22,7 +22,7 @@ window.LETTER_CONFIG = {
 
   // Google Apps Script 部署後拿到的網址（結尾是 /exec），貼在引號裡。
   // 留空的話，頁面是「預覽模式」：可以按送出，但資料不會寄出去。
-  endpoint: 'https://script.google.com/macros/s/AKfycbx-KjWL2bqNup6q3vQlEnFEGWgJlkfAkWCsomexyQZ_NjG_FVA7N_a2m8Hz97cgL1IQXw/exec',
+  endpoint: 'https://script.google.com/macros/s/AKfycbw5tasCWjLRmdWw8kUcOk9N-6p5wkGN-bQgDba1SWGn5oGzq_n8Fsd28XEzN9MgoPLXOg/exec',
 
   // ── 頁面文字 ──
   titleKo: '파란 머리 소녀에게,',
