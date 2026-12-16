@@ -385,3 +385,99 @@
   background: var(--main);
   box-shadow: inset 0 0 0 4px var(--white), 0 0 0 1.5px var(--main);
 }
+
+/* ── 一次一頁：目前的頁碼、目錄 ── */
+.pages a[aria-current="page"] { background: var(--main); color: var(--white); }
+.sec[hidden], .toc-card[hidden] { display: none; }
+.toc-card { text-align: center; }
+.toc-links a { color: var(--ink); text-decoration: none; display: block; padding: 4px 0; }
+
+/* ── 計時 ── */
+.timer {
+  display: inline-block;
+  margin: -2px 0 12px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 14px;
+  color: var(--ink);
+}
+.timer b { color: var(--main); font-weight: normal; font-size: 16px; margin: 0 2px; }
+.timer.paused { opacity: .6; }
+
+/* ── 第一次進來的引導小卡 ── */
+.tip {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 12px 36px 12px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--main);
+  background: var(--paper);
+  font-size: 14px;
+}
+.tip p { margin: 0; }
+.tip-title { color: var(--main); font-size: 16px; margin-bottom: 4px !important; letter-spacing: .08em; }
+.tip-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* ── 頁面最下面：今天的學習記錄（照小誌第 20 頁的表格） ── */
+.record {
+  margin-top: 22px;
+  padding: 16px 14px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--main);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(162,64,60,.07) 27px 28px),
+    var(--white);
+  text-align: center;
+}
+.r-title { margin: 0; color: var(--main); font-size: 18px; letter-spacing: .2em; }
+.r-help { margin: 4px 0 12px; font-size: 14px; }
+.r-table {
+  display: grid;
+  grid-template-columns: auto 1.4fr auto 1.4fr;
+  border: 1.5px solid var(--main);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--white);
+  font-size: 14px;
+}
+.r-h { background: var(--main); color: var(--white); padding: 4px 6px; font-size: 13px; letter-spacing: .08em; }
+.r-c { padding: 10px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.r-c + .r-c, .r-h + .r-h { border-left: 1px dashed var(--line); }
+.r-c b { color: var(--main); font-size: 22px; font-weight: normal; }
+.r-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.r-box::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--main);
+  border-radius: 3px;
+}
+.r-box.on { color: var(--ink); }
+.r-box.on::before { background: var(--main); box-shadow: inset 0 0 0 2px var(--white); }
+.r-eg { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 3px; }
+.r-c .ko { font-size: 18px; }
+.r-note { margin: 8px 0 10px; font-size: 12px; color: var(--muted); }
+.r-done[hidden], .r-after[hidden] { display: none; }
+.r-quote { margin: 6px 0 10px; color: var(--main); font-size: 16px; letter-spacing: .08em; }
+
+@media (max-width: 360px) {
+  .r-table { grid-template-columns: auto 1fr auto 1fr; font-size: 13px; }
+}

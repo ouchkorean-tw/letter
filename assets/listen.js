@@ -269,7 +269,7 @@
     rate = load(':rate') === '0.8' ? 0.8 : 1;
 
     app.innerHTML = header() +
-      '<p class="intro">小誌裡有「播放」圖示的頁面都在這裡。<br>點一句、聽一句，跟著女孩唸唸看！</p>' +
+      '<p class="intro">點一句、聽一句，跟著女孩唸唸看！<br>上面的頁碼可以換到小誌的其他頁。</p>' +
       '<div class="bar">' +
         '<nav class="pages" aria-label="跳到小誌頁碼"><span class="bar-label">頁碼</span>' + nav + '</nav>' +
         '<div class="tools">' +
@@ -277,11 +277,20 @@
           '<button type="button" class="tog" data-t="rate" aria-pressed="' + (rate !== 1) + '">慢速</button>' +
         '</div>' +
       '</div>' +
+      '<section class="card toc-card" id="toc" hidden>' +
+        '<h2 class="lock-title">想聽哪一頁？</h2>' +
+        '<ul class="toc toc-links">' + data.pages.map(function (p) {
+          return '<li><a href="#" data-to="' + esc(p.id) + '"><span class="pno">p.' + esc(p.id) + '</span>' + esc(p.title) + '</a></li>';
+        }).join('') + '</ul>' +
+      '</section>' +
       data.pages.map(function (p, pi) {
-        return '<section class="card sec" id="p' + esc(p.id) + '" data-p="' + pi + '">' +
+        return '<section class="card sec" id="p' + esc(p.id) + '" data-p="' + pi + '" hidden>' +
           '<h2 class="sec-title"><span class="pno">p.' + esc(p.id) + (p.also ? '–' + esc(p.also) : '') + '</span>' + esc(p.title) + '</h2>' +
+          '<p class="timer" aria-live="off">⏱ 和女孩一起學了 <b class="t-min">不到 1</b> 分鐘</p>' +
+          '<div class="tip-slot"></div>' +
           (p.lead ? '<p class="lead">' + esc(p.lead) + '</p>' : '') +
           p.groups.map(groupHtml).join('') +
+          recordHtml(p) +
         '</section>';
       }).join('') + footer();
 
@@ -292,17 +301,147 @@
     prefetch();
 
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    if (target) {
-      var sec = document.getElementById('p' + target) || pageAlso(target);
-      if (sec) setTimeout(function () { sec.scrollIntoView(); }, 0);
+    var first = findPage(target);
+    show(first ? first.id : null, !!first);
+  }
+
+  function findPage(id) {
+    if (!id) return null;
+    id = String(id).replace(/^0?(\d)$/, '0$1');
+    for (var i = 0; i < data.pages.length; i++) {
+      if (data.pages[i].id === id || data.pages[i].also === id) return data.pages[i];
+    }
+    return null;
+  }
+
+  /* ── 一次只顯示一頁 ── */
+  var current = null;
+
+  function show(id, scroll) {
+    stop();
+    timerPause();
+    current = id;
+    app.querySelectorAll('.sec, .toc-card').forEach(function (s) { s.hidden = true; });
+    app.querySelectorAll('.pages a').forEach(function (a) {
+      if (a.dataset.to === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var sec = id ? document.getElementById('p' + id) : document.getElementById('toc');
+    sec.hidden = false;
+    var url = location.pathname + (id ? '?p=' + id : '');
+    history.replaceState(null, '', url);
+    if (id) {
+      tip(sec);
+      timerStart(id);
+      var chip = app.querySelector('.pages a[aria-current]');
+      var nav = app.querySelector('.pages');
+      if (chip) nav.scrollLeft = chip.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + chip.offsetWidth / 2;
+    }
+    if (scroll) {
+      var bar = app.querySelector('.bar');
+      setTimeout(function () { window.scrollTo(0, bar.offsetTop); }, 0);
     }
   }
 
-  function pageAlso(id) {
-    for (var i = 0; i < data.pages.length; i++) {
-      if (data.pages[i].also === id) return document.getElementById('p' + data.pages[i].id);
+  /* ── 計時（切到別的 App 會暫停；同一天同一頁會接著累加） ── */
+  var tPage = null, tStart = 0, tTick = null;
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function tKey(id) { return ':time:' + today() + ':' + id; }
+  function spent(id) {
+    var ms = +(load(tKey(id)) || 0);
+    if (id === tPage && tStart) ms += Date.now() - tStart;
+    return ms;
+  }
+  function minutes(ms) { return Math.max(1, Math.round(ms / 60000)); }
+
+  function paint() {
+    if (!tPage) return;
+    var sec = document.getElementById('p' + tPage);
+    if (!sec) return;
+    var ms = spent(tPage);
+    sec.querySelector('.t-min').textContent = ms < 60000 ? '不到 1' : String(Math.floor(ms / 60000));
+    var m = sec.querySelector('.r-min');
+    if (m) m.textContent = minutes(ms);
+  }
+
+  function timerStart(id) {
+    tPage = id;
+    if (load(':done:' + today() + ':' + id)) {
+      paint();
+      markDone(document.getElementById('p' + id), true);
+      return;
     }
-    return null;
+    tStart = Date.now();
+    paint();
+    clearInterval(tTick);
+    tTick = setInterval(paint, 10000);
+  }
+
+  function timerPause() {
+    if (tPage && tStart) save(tKey(tPage), String(spent(tPage)));
+    tStart = 0;
+    clearInterval(tTick);
+    paint();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!tPage) return;
+    if (document.hidden) { if (tStart) timerPause(); }
+    else if (!load(':done:' + today() + ':' + tPage)) { tStart = Date.now(); paint(); clearInterval(tTick); tTick = setInterval(paint, 10000); }
+  });
+  window.addEventListener('pagehide', function () { if (tStart) timerPause(); });
+
+  /* ── 引導：第一次進來的小卡 ── */
+  function tip(sec) {
+    if (load(':tip')) return;
+    save(':tip', '1');
+    var slot = sec.querySelector('.tip-slot');
+    slot.innerHTML = '<div class="tip"><button type="button" class="tip-close" aria-label="知道了">×</button>' +
+      '<p class="tip-title">這一頁開始計時囉！</p>' +
+      '<p>聽一聽、跟著唸、做做小練習，<br>最後到頁面最下面看看你花了幾分鐘，<br>寫進小誌第 20 頁的「學習記錄」。</p></div>';
+  }
+
+  /* ── 頁面最下面：今天的學習記錄 ── */
+  function pickWord(p) {
+    var c = [];
+    p.groups.forEach(function (g) {
+      g.lines.forEach(function (l) {
+        var k = l.ko.replace(/[.?!,…]/g, '').trim();
+        if (g.type === 'words' || k.replace(/\s/g, '').length <= 5) c.push(k);
+      });
+    });
+    if (!c.length) c = allWords.map(function (w) { return w.ko; });
+    return c[Math.floor(Math.random() * c.length)];
+  }
+
+  function recordHtml(p) {
+    var d = new Date();
+    var write = p.groups.some(function (g) { return g.spell; });
+    function box(name, on) { return '<span class="r-box' + (on ? ' on' : '') + '">' + name + '</span>'; }
+    return '<div class="record">' +
+      '<p class="r-title">今天的學習記錄</p>' +
+      '<p class="r-help">打開小誌第 20 頁「學習記錄」，把這一行寫上去吧！</p>' +
+      '<div class="r-table">' +
+        '<div class="r-h">日期</div><div class="r-h">做了什麼</div><div class="r-h">分鐘</div><div class="r-h">一個字</div>' +
+        '<div class="r-c">' + (d.getMonth() + 1) + '/' + d.getDate() + '</div>' +
+        '<div class="r-c r-boxes">' + box('聽', true) + box('讀', false) + box('寫', write) + '</div>' +
+        '<div class="r-c"><b class="r-min">1</b> 分</div>' +
+        '<div class="r-c"><span class="r-eg">例</span><span class="ko">' + esc(pickWord(p)) + '</span></div>' +
+      '</div>' +
+      '<p class="r-note">一個字可以寫上面的例子，也可以寫你自己記得的字。</p>' +
+      '<button type="button" class="drill-start r-done">我寫好了</button>' +
+      '<div class="r-after" hidden><p class="r-quote">這些小小的時間，<br>都是你靠近韓文的證明。</p>' +
+        '<button type="button" class="mini r-again">再多學一下（繼續計時）</button></div>' +
+    '</div>';
+  }
+
+  function markDone(sec, done) {
+    sec.querySelector('.r-done').hidden = done;
+    sec.querySelector('.r-after').hidden = !done;
+    sec.querySelector('.timer').classList.toggle('paused', done);
   }
 
   function groupOf(el) {
@@ -318,8 +457,23 @@
 
     if (t.dataset.to) {
       e.preventDefault();
-      var s = document.getElementById('p' + t.dataset.to);
-      if (s) s.scrollIntoView({ behavior: 'smooth' });
+      show(t.dataset.to, true);
+      return;
+    }
+    if (t.classList.contains('tip-close')) {
+      t.closest('.tip').remove();
+      return;
+    }
+    if (t.classList.contains('r-done')) {
+      timerPause();
+      save(':done:' + today() + ':' + current, '1');
+      markDone(t.closest('.sec'), true);
+      return;
+    }
+    if (t.classList.contains('r-again')) {
+      drop(':done:' + today() + ':' + current);
+      markDone(t.closest('.sec'), false);
+      timerStart(current);
       return;
     }
     if (t.classList.contains('line')) {
