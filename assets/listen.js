@@ -167,18 +167,29 @@
   }
 
   /* ── 畫面：鎖住 ── */
-  function locked(msg) {
+  function locked(msg, sample) {
     var buy = (C.buyLinks || []).filter(function (b) { return b && b.url; });
     var buyHtml = buy.length
       ? buy.map(function (b) {
           return '<a class="send" href="' + esc(b.url) + '" target="_blank" rel="noopener">到 ' + esc(b.name) + ' 購買</a>';
         }).join('')
-      : '';
+      : (C.dmUrl ? '<a class="send" href="' + esc(C.dmUrl) + '" target="_blank" rel="noopener">私訊 IG 購買</a>' : '');
+
+    var sampleHtml = (sample || []).map(function (g) {
+      g.lines.forEach(function (l) { urls[l.a] = 'data/' + l.a + '.mp3'; });
+      return '<div class="sample">' +
+        '<div class="g-head"><span class="g-label">p.' + esc(g.page) + ' ' + esc(g.title) + '</span>' +
+        '<button type="button" class="play-all" data-gap="700">' + PLAY + '全部播放</button></div>' +
+        '<ul class="lines">' + g.lines.map(lineHtml).join('') + '</ul></div>';
+    }).join('');
 
     app.innerHTML = header() +
-      '<p class="intro">小誌裡有「播放」圖示的頁面，<br>都可以在這裡一句一句聽、跟著唸，<br>還有單字小練習。</p>' +
+      '<p class="intro">' + C.pitch.title + '</p>' +
       '<section class="card lock">' +
         '<p class="badge">買家限定</p>' +
+        (sampleHtml ? '<p class="lock-sub">先聽一段：點一句，聽聽女孩的聲音 ↓</p>' + sampleHtml : '') +
+        '<h2 class="lock-title">買了這一冊，就能一起帶走</h2>' +
+        '<ul class="perks">' + C.pitch.perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<h2 class="lock-title">這一冊有這些頁面可以聽</h2>' +
         '<ul class="toc">' + C.toc.map(function (t) {
           return '<li><span class="pno">p.' + esc(t[0]) + '</span>' + esc(t[1]) + '</li>';
@@ -200,7 +211,7 @@
       btn.disabled = true;
       out.textContent = '';
       try {
-        if (await unlock(form.code.value)) { render(); return; }
+        if (await unlock(form.code.value)) { stop(); render(); return; }
         out.textContent = '解鎖碼不對，請再確認一次小誌上的碼。';
       } catch (err) {
         out.textContent = '沒有連上網路，請稍後再試一次。';
@@ -302,7 +313,8 @@
 
   app.addEventListener('click', function (e) {
     var t = e.target.closest('button, a[data-to]');
-    if (!t || !data) return;
+    if (!t) return;
+    if (!data && !t.closest('.sample')) return;
 
     if (t.dataset.to) {
       e.preventDefault();
@@ -321,7 +333,7 @@
       var btns = box.querySelectorAll('.line');
       var items = [];
       btns.forEach(function (b) { items.push({ a: b.dataset.a, el: b }); });
-      playAllWithButton(t, items, groupOf(t).type === 'dialog' ? 450 : 700);
+      playAllWithButton(t, items, t.dataset.gap ? +t.dataset.gap : (groupOf(t).type === 'dialog' ? 450 : 700));
       return;
     }
     if (t.classList.contains('reveal-btn')) {
@@ -564,7 +576,9 @@
     }
     if (!hash && code) drop('');
     if (hash) history.replaceState(null, '', location.pathname + location.search);
-    locked(hash ? '這個連結的解鎖碼不對，請從小誌上的播放圖示再點一次，或輸入解鎖碼。' : '');
+    var sample = [];
+    try { sample = await (await fetch('data/sample.json', { cache: 'no-cache' })).json(); } catch (e) { sample = []; }
+    locked(hash ? '這個連結的解鎖碼不對，請從小誌上的播放圖示再點一次，或輸入解鎖碼。' : '', sample);
   }
 
   if (!window.crypto || !crypto.subtle) {

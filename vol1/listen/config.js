@@ -14,7 +14,20 @@ window.LISTEN_CONFIG = {
     // { name: 'Portaly', url: 'https://...' },
     // { name: 'Pinkoi', url: 'https://...' }
   ],
+  // 還沒有購買連結時，按鈕會連到 IG 私訊（有購買連結後，記得填上面的 buyLinks）
+  dmUrl: 'https://ig.me/m/ouchkorean',
   instagram: 'ouchkorean',
+
+  // 鎖住時的介紹（給拿到試閱檔、還沒買的人看）
+  pitch: {
+    title: '買了第一冊，<br>女孩會陪你一句一句唸。',
+    perks: [
+      '12 頁、85 句韓文，每一句點了就能聽',
+      '慢速播放，可以跟著唸',
+      '單字小練習：聽音選意思、聽音拼字',
+      '聽力練習可以先聽，再打開腳本對照'
+    ]
+  },
 
   // 鎖住時給大家看的目錄（只有標題，沒有內容）
   toc: [

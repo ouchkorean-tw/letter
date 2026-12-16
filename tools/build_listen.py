@@ -14,6 +14,7 @@
 會做的事：
   1. 照 2 秒的停頓把每個 mp3 切成一句一句。
   2. 把文字和每一句音檔加密，放到 vol1/listen/data/。
+     原稿裡標了 "sample": true 的段落是免費試聽，會另外存一份不加密的（sample.json、s01.mp3…）。
   3. 產生這一冊跟讀頁用的字體（只留用到的字）。
 
 同一冊重跑時，解鎖碼要用同一組，否則已經印在 PDF 上的連結會失效。
@@ -95,6 +96,7 @@ def main():
         return iv + key.encrypt(iv, raw, None)
 
     names = {}
+    plain_files = {}
     total = 0
     with tempfile.TemporaryDirectory() as tmp:
         for track, n in need.items():
@@ -102,13 +104,29 @@ def main():
             for i, f in enumerate(split(src, n, tmp)):
                 name = 'a%02d' % (len(names) + 1)
                 names[(track, i)] = name
+                plain_files[(track, i)] = open(f, 'rb').read()
                 blob = seal(open(f, 'rb').read())
                 total += len(blob)
                 open(os.path.join(data_dir, name + '.bin'), 'wb').write(blob)
 
+    # 免費試聽：不加密
+    sample = []
+    for page in content['pages']:
+        for g in page['groups']:
+            if not g.get('sample'):
+                continue
+            lines = []
+            for line in g['lines']:
+                sname = 's%02d' % (sum(len(x['lines']) for x in sample) + len(lines) + 1)
+                open(os.path.join(data_dir, sname + '.mp3'), 'wb').write(plain_files[line['_ref']])
+                lines.append({'ko': line['ko'], 'zh': line['zh'], 'a': sname})
+            sample.append({'page': page['id'], 'title': page['title'], 'lines': lines})
+    json.dump(sample, open(os.path.join(data_dir, 'sample.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+
     for page in content['pages']:
         for g in page['groups']:
             g.pop('track', None)
+            g.pop('sample', None)
             for line in g['lines']:
                 line['a'] = names[line.pop('_ref')]
                 line.pop('track', None)
