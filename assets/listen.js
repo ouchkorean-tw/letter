@@ -173,8 +173,7 @@
       ? buy.map(function (b) {
           return '<a class="send" href="' + esc(b.url) + '" target="_blank" rel="noopener">到 ' + esc(b.name) + ' 購買</a>';
         }).join('')
-      : '<p class="soon">第 ' + C.volume + ' 冊即將開賣，開賣消息會在 IG ' +
-        '<a href="https://www.instagram.com/' + esc(C.instagram) + '/" target="_blank" rel="noopener">@' + esc(C.instagram) + '</a> 公布</p>';
+      : '';
 
     app.innerHTML = header() +
       '<p class="intro">小誌裡有「播放」圖示的頁面，<br>都可以在這裡一句一句聽、跟著唸，<br>還有單字小練習。</p>' +
@@ -184,7 +183,7 @@
         '<ul class="toc">' + C.toc.map(function (t) {
           return '<li><span class="pno">p.' + esc(t[0]) + '</span>' + esc(t[1]) + '</li>';
         }).join('') + '</ul>' +
-        '<div class="buy">' + buyHtml + '</div>' +
+        (buyHtml ? '<div class="buy">' + buyHtml + '</div>' : '') +
         '<form class="code-form" novalidate>' +
           '<p class="code-help">已經買了？從小誌上的「播放」圖示點進來，就會自動打開。<br>也可以輸入小誌上的解鎖碼：</p>' +
           '<div class="code-row"><input type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +

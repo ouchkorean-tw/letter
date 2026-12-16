@@ -9,7 +9,7 @@ window.LISTEN_CONFIG = {
 
   colors: { main: '#a2403c', mainDark: '#7f2f2c', paper: '#f6f1ea' },
 
-  // 購買連結：還沒開賣就留空 ''，鎖住的畫面會改成「即將開賣」
+  // 購買連結：留空的話，鎖住的畫面就不顯示任何購買資訊
   buyLinks: [
     // { name: 'Portaly', url: 'https://...' },
     // { name: 'Pinkoi', url: 'https://...' }
