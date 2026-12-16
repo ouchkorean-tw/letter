@@ -419,19 +419,19 @@
 
   function recordHtml(p) {
     var d = new Date();
-    var write = p.groups.some(function (g) { return g.spell; });
-    function box(name, on) { return '<span class="r-box' + (on ? ' on' : '') + '">' + name + '</span>'; }
+    var did = ['聽'];
+    if (p.groups.some(function (g) { return g.spell; })) did.push('寫');
     return '<div class="record">' +
       '<p class="r-title">今天的學習記錄</p>' +
-      '<p class="r-help">打開小誌第 20 頁「學習記錄」，把這一行寫上去吧！</p>' +
-      '<div class="r-table">' +
+      '<p class="r-help">照著這一行，寫在小誌第 20 頁 ↓</p>' +
+      '<div class="r-paper" aria-label="要抄到小誌上的內容">' +
         '<div class="r-h">日期</div><div class="r-h">做了什麼</div><div class="r-h">分鐘</div><div class="r-h">一個字</div>' +
-        '<div class="r-c">' + (d.getMonth() + 1) + '/' + d.getDate() + '</div>' +
-        '<div class="r-c r-boxes">' + box('聽', true) + box('讀', false) + box('寫', write) + '</div>' +
-        '<div class="r-c"><b class="r-min">1</b> 分</div>' +
-        '<div class="r-c"><span class="r-eg">例</span><span class="ko">' + esc(pickWord(p)) + '</span></div>' +
+        '<div class="r-c hand">' + (d.getMonth() + 1) + '/' + d.getDate() + '</div>' +
+        '<div class="r-c hand r-did">' + did.map(function (x) { return '<span>✓<span class="hz">' + x + '</span></span>'; }).join('') + '</div>' +
+        '<div class="r-c hand"><span class="r-min">1</span><span class="hz">分</span></div>' +
+        '<div class="r-c hand ko">' + esc(pickWord(p)) + '</div>' +
       '</div>' +
-      '<p class="r-note">一個字可以寫上面的例子，也可以寫你自己記得的字。</p>' +
+      '<p class="r-note">「一個字」可以寫這個，也可以寫你自己記得的字。</p>' +
       '<button type="button" class="drill-start r-done">我寫好了</button>' +
       '<div class="r-after" hidden><p class="r-quote">這些小小的時間，<br>都是你靠近韓文的證明。</p>' +
         '<button type="button" class="mini r-again">再多學一下（繼續計時）</button></div>' +
