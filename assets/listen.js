@@ -186,8 +186,8 @@
     app.innerHTML = header() +
       '<p class="intro">' + C.pitch.title + '</p>' +
       '<section class="card lock">' +
+        (sampleHtml ? '<p class="badge">免費試聽</p><p class="lock-sub">點一句，聽聽女孩的聲音 ↓</p>' + sampleHtml : '') +
         '<p class="badge">買家限定</p>' +
-        (sampleHtml ? '<p class="lock-sub">先聽一段：點一句，聽聽女孩的聲音 ↓</p>' + sampleHtml : '') +
         '<h2 class="lock-title">買了這一冊，就能一起帶走</h2>' +
         '<ul class="perks">' + C.pitch.perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<h2 class="lock-title">這一冊有這些頁面可以聽</h2>' +
