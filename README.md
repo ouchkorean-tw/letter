@@ -13,6 +13,11 @@
 
 每一冊有自己的網址（vol1、vol2…），印出去的 QR code 永遠有效。舊冊截止後，掃進來會看到「本期收件已截止」。
 
+| 第一冊「跟著女孩聽」跟讀頁（買家限定） | https://ouchkorean-tw.github.io/letter/vol1/listen/ |
+|---|---|
+
+跟讀頁的連結（帶解鎖碼）不寫在這裡，請看你自己保管的連結清單。
+
 ---
 
 ## 一、第一次設定 Google（只做一次）
@@ -73,6 +78,32 @@
 
 ---
 
+## 四、「跟著女孩聽」跟讀頁（買家限定）
+
+內容（韓文、中文、音檔）都**加密**後才放進儲存庫，公開的儲存庫裡只看得到亂碼。
+
+**要自己保管、絕對不要放進儲存庫的東西**
+- 原稿 `content.json`（每一頁的韓文、中文）
+- 原始音檔（TTSMaker 產的 mp3）
+- 解鎖碼
+
+**解鎖方式**
+- 付費 PDF 的播放圖示連到 `…/vol1/listen/?p=頁碼#解鎖碼`：點進來會自動解鎖，並記在那支手機裡。
+- 試閱 PDF 連到 `…/vol1/listen/?p=頁碼`（不帶碼）：會看到「買家限定」、目錄和購買資訊。
+- 也可以手動輸入解鎖碼。
+
+**做新的一冊**
+1. 照錄音清單用 TTSMaker 產音檔：句子之間用 `((⏱️=2000))` 停 2 秒，檔名照清單上的代號。
+2. 照第一冊的格式寫好這一冊的 `content.json`（每一句的韓文、中文，屬於哪個音檔）。
+3. 複製 `vol1/listen/` 的 `index.html`、`config.js` 到新的一冊，改 `config.js`（冊號、顏色、購買連結、目錄）。
+4. 在儲存庫最外層執行（需要 ffmpeg）：
+   ```
+   pip install cryptography fonttools brotli
+   python3 tools/build_listen.py --vol vol2 --content 原稿路徑/content.json --audio 音檔資料夾 --code 解鎖碼
+   ```
+   程式會照 2 秒的停頓把音檔切成一句一句；句數跟原稿對不上時會停下來告訴你是哪個檔案。
+5. 同一冊重新產生時，**解鎖碼要用同一組**，不然已經做好的 PDF 連結會失效。
+
 ## 檔案說明
 
 | 位置 | 內容 |
@@ -84,6 +115,9 @@
 | `assets/fonts/` | 網頁用字體（由 `tools/build_fonts.py` 產生） |
 | `apps-script/Code.gs` | 貼到 Google Apps Script 的接收程式 |
 | `tools/fonts-src/` | 字體原檔 |
+| `vol1/listen/` | 第一冊跟讀頁：`config.js` 是設定，`data/` 是加密後的內容，`zh.woff2`、`ko.woff2` 是這一頁的字體 |
+| `assets/listen.js`、`assets/listen.css` | 跟讀頁共用的程式和樣式 |
+| `tools/build_listen.py` | 切音檔、加密、產生跟讀頁字體 |
 
 ## 其他
 
